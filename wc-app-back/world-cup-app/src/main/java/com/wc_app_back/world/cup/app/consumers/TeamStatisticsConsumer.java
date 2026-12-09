@@ -14,48 +14,37 @@ public class TeamStatisticsConsumer {
 
     private final TeamStatisticsRepository repository;
 
-    @KafkaListener(topics = "team_statistics")
+    @KafkaListener(topics = "${TEAM_STATISTICS_TOPIC:team_statistics}")
     public void consume(Map<String, Object> payload) {
+        Object teamValue = payload.get("team");
+        if (teamValue == null || teamValue.toString().isBlank()) {
+            return;
+        }
 
-        TeamStatistics stats = new TeamStatistics();
+        String team = teamValue.toString();
+        TeamStatistics stats = repository.findByTeam(team)
+                .orElseGet(TeamStatistics::new);
 
-        stats.setTeam((String) payload.get("team"));
-
-        stats.setMatchesPlayed(
-                ((Number) payload.get("matches_played")).intValue());
-
-        stats.setWins(
-                ((Number) payload.get("wins")).intValue());
-
-        stats.setDraws(
-                ((Number) payload.get("draws")).intValue());
-
-        stats.setLosses(
-                ((Number) payload.get("losses")).intValue());
-
-        stats.setGoalsScored(
-                ((Number) payload.get("goals_scored")).intValue());
-
-        stats.setGoalsConceded(
-                ((Number) payload.get("goals_conceded")).intValue());
-
-        stats.setGoalDifference(
-                ((Number) payload.get("goal_difference")).intValue());
-
-        stats.setAppearances(
-                ((Number) payload.get("appearances")).intValue());
-
-        stats.setWinPercentage(
-                ((Number) payload.get("win_percentage")).doubleValue());
-
-        stats.setAvgAttendance(
-                ((Number) payload.get("avg_attendance")).doubleValue());
+        stats.setTeam(team);
+        stats.setMatchesPlayed(asInteger(payload.get("matches_played")));
+        stats.setWins(asInteger(payload.get("wins")));
+        stats.setDraws(asInteger(payload.get("draws")));
+        stats.setLosses(asInteger(payload.get("losses")));
+        stats.setGoalsScored(asInteger(payload.get("goals_scored")));
+        stats.setGoalsConceded(asInteger(payload.get("goals_conceded")));
+        stats.setGoalDifference(asInteger(payload.get("goal_difference")));
+        stats.setAppearances(asInteger(payload.get("appearances")));
+        stats.setWinPercentage(asDouble(payload.get("win_percentage")));
+        stats.setAvgAttendance(asDouble(payload.get("avg_attendance")));
 
         repository.save(stats);
+    }
 
-        System.out.println(
-                "Saved statistics for " +
-                        stats.getTeam()
-        );
+    private Integer asInteger(Object value) {
+        return value instanceof Number number ? number.intValue() : null;
+    }
+
+    private Double asDouble(Object value) {
+        return value instanceof Number number ? number.doubleValue() : null;
     }
 }

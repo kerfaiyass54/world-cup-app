@@ -12,42 +12,30 @@ public class TeamStatisticsService {
 
     private final TeamStatisticsRepository repository;
 
-    public TeamStatisticsService(
-            TeamStatisticsRepository repository) {
-
+    public TeamStatisticsService(TeamStatisticsRepository repository) {
         this.repository = repository;
     }
 
-    public TeamStatistics save(
-            TeamStatisticsDTO dto) {
-
-        TeamStatistics stats =
-                new TeamStatistics();
+    public TeamStatistics save(TeamStatisticsDTO dto) {
+        TeamStatistics stats = repository.findByTeam(dto.getTeam())
+                .orElseGet(TeamStatistics::new);
 
         stats.setTeam(dto.getTeam());
-        stats.setMatchesPlayed(
-                dto.getMatches_played());
+        stats.setMatchesPlayed(dto.getMatches_played());
         stats.setWins(dto.getWins());
         stats.setDraws(dto.getDraws());
         stats.setLosses(dto.getLosses());
-        stats.setGoalsScored(
-                dto.getGoals_scored());
-        stats.setGoalsConceded(
-                dto.getGoals_conceded());
-        stats.setGoalDifference(
-                dto.getGoal_difference());
-        stats.setWinPercentage(
-                dto.getWin_percentage());
-        stats.setAvgAttendance(
-                dto.getAvg_attendance());
-        stats.setAppearances(
-                dto.getAppearances());
+        stats.setGoalsScored(dto.getGoals_scored());
+        stats.setGoalsConceded(dto.getGoals_conceded());
+        stats.setGoalDifference(dto.getGoal_difference());
+        stats.setWinPercentage(dto.getWin_percentage());
+        stats.setAvgAttendance(dto.getAvg_attendance());
+        stats.setAppearances(dto.getAppearances());
 
         return repository.save(stats);
     }
 
     public List<TeamStatistics> getAll() {
-
         return repository.findAll();
     }
 }
