@@ -1,179 +1,87 @@
 <div class="chat-container">
-
   <aside class="sidebar">
-
     <div class="sidebar-header">
-
       <h2>⚽ AI Sessions</h2>
-
-      <button
-        class="new-btn"
-        (click)="createConversation()"
-      >
-        + New
+      <button class="new-btn" type="button" [disabled]="creating()" (click)="createConversation()">
+        {{ creating() ? 'Creating…' : '+ New conversation' }}
       </button>
-
     </div>
 
-    @if (loading()) {
-
-      <div class="loading-state">
-
-        Loading conversations...
-
-      </div>
-
+    @if (loading() && conversations().length === 0) {
+      <div class="loading-state" role="status">Loading conversations…</div>
     }
 
-    @for (
-      conversation of conversations();
-      track conversation.id
-      ) {
-
-      <div
-        class="conversation-item"
-        [class.active]="
-          selectedConversation()?.id ===
-          conversation.id
-        "
-        (click)="selectConversation(conversation)"
-      >
-
-        <span>
-          {{ conversation.title }}
-        </span>
-
-        <button
-          class="delete-btn"
-          (click)="
-            deleteConversation(conversation);
-            $event.stopPropagation()
-          "
-        >
-          ✕
-        </button>
-
+    @for (conversation of conversations(); track conversation.id) {
+      <div class="conversation-item" [class.active]="selectedConversation()?.id === conversation.id"
+           (click)="selectConversation(conversation)">
+        <span>{{ conversation.title }}</span>
+        <button class="delete-btn" type="button" aria-label="Delete conversation"
+                [disabled]="sending()" (click)="deleteConversation(conversation, $event)">✕</button>
       </div>
-
     }
 
+    @if (!loading() && conversations().length === 0) {
+      <p class="sidebar-empty">No conversations yet. Select “New conversation” to begin.</p>
+    }
   </aside>
 
-  <section class="chat-panel">
-
-    <div class="chat-header">
-
-      <div class="status-dot"></div>
-
-      <div>
-
-        <h3>World Cup AI Analyst</h3>
-
-        <span>
-          Powered by Gemini + Agents
-        </span>
-
+  @if (selectedConversation(); as conversation) {
+    <section class="chat-panel">
+      <div class="chat-header">
+        <div class="status-dot"></div>
+        <div>
+          <h3>{{ conversation.title }}</h3>
+          <span>World Cup AI Analyst · Gemini + Agents</span>
+        </div>
       </div>
 
-    </div>
-
-    <div
-      class="messages"
-      #messagesContainer
-    >
-
-      @if (messages().length === 0) {
-
-        <div class="welcome">
-
-          <h2>⚽ World Cup AI</h2>
-
-          <p>
-            Ask me about players,
-            teams, tournaments,
-            statistics and history.
-          </p>
-
-        </div>
-
-      }
-
-      @for (
-        message of messages();
-        track $index
-        ) {
-
-        <div
-          class="message-wrapper"
-          [class.user-wrapper]="
-            message.role === 'user'
-          "
-        >
-
-          <div
-            class="message"
-            [class.user]="
-              message.role === 'user'
-            "
-            [class.assistant]="
-              message.role === 'assistant'
-            "
-          >
-
-            {{ message.content }}
-
+      <div class="messages" #messagesContainer>
+        @if (loading()) {
+          <div class="conversation-loading" role="status">Loading messages…</div>
+        } @else if (messages().length === 0) {
+          <div class="welcome">
+            <h2>⚽ World Cup AI</h2>
+            <p>Ask about teams, tournaments, players, statistics and football history.</p>
           </div>
+        }
 
-        </div>
-
-      }
-
-      @if (sending()) {
-
-        <div class="message-wrapper">
-
-          <div class="message assistant typing">
-
-            <span></span>
-            <span></span>
-            <span></span>
-
+        @for (message of messages(); track message.id ?? $index) {
+          <div class="message-wrapper" [class.user-wrapper]="message.role === 'user'">
+            <div class="message" [class.user]="message.role === 'user'" [class.assistant]="message.role === 'assistant'">
+              {{ message.content }}
+            </div>
           </div>
-
-        </div>
-
-      }
-
-    </div>
-
-    <div class="chat-input">
-
-      <textarea
-        rows="1"
-        [ngModel]="prompt()"
-        (ngModelChange)="prompt.set($event)"
-        placeholder="Ask about World Cups..."
-      >
-      </textarea>
-
-      <button
-        class="send-btn"
-        [disabled]="sending()"
-        (click)="sendMessage()"
-      >
-
-        @if (!sending()) {
-          Send
         }
 
         @if (sending()) {
-          ...
+          <div class="message-wrapper" aria-live="polite">
+            <div class="message assistant typing" aria-label="Assistant is thinking">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
         }
+      </div>
 
-      </button>
+      @if (guardrailMessage()) { <p class="guardrail-message" role="alert">{{ guardrailMessage() }}</p> }
+      @if (error()) { <p class="chat-error" role="alert">{{ error() }}</p> }
 
-    </div>
-
-  </section>
-
+      <div class="chat-input" [class.is-sending]="sending()">
+        <textarea rows="1" maxlength="2000" [disabled]="sending()"
+                  [ngModel]="prompt()" (ngModelChange)="prompt.set($event)"
+                  placeholder="Ask about World Cups…" aria-label="Message"></textarea>
+        <button class="clear-btn" type="button" [disabled]="sending() || !prompt()" (click)="clearPrompt()">Clear</button>
+        <button class="send-btn" type="button" [disabled]="sending() || !prompt().trim()" (click)="sendMessage()">
+          {{ sending() ? 'Thinking…' : 'Send' }}
+        </button>
+      </div>
+      @if (sending()) { <div class="thinking-note" aria-live="polite">The assistant is thinking. Sending is temporarily disabled.</div> }
+    </section>
+  } @else {
+    <section class="chat-empty-state">
+      <div class="empty-icon">⚽</div>
+      <h2>Your World Cup AI workspace</h2>
+      <p>Choose an existing conversation or create a new one. The chat window opens only when you select a conversation.</p>
+      @if (error()) { <p class="chat-error" role="alert">{{ error() }}</p> }
+    </section>
+  }
 </div>
