@@ -147,9 +147,57 @@ public class TournamentService {
 
     public Tournament getTournament(String tournamentId) {
 
-        return tournamentRepository.findById(tournamentId)
+        Tournament tournament = tournamentRepository.findById(tournamentId)
                 .orElseThrow(() ->
                         new RuntimeException("Tournament not found"));
+
+        // Repair identifiers in older persisted tournament documents. Group and
+        // match IDs are required by the UI routes and must never be null.
+        boolean changed = false;
+
+        if (tournament.getGroups() == null) {
+            tournament.setGroups(new ArrayList<>());
+            changed = true;
+        }
+
+        for (Group group : tournament.getGroups()) {
+            if (group.getId() == null || group.getId().isBlank()) {
+                group.setId(UUID.randomUUID().toString());
+                changed = true;
+            }
+
+            if (group.getTeamIds() == null) {
+                group.setTeamIds(new ArrayList<>());
+                changed = true;
+            }
+
+            if (group.getMatches() == null) {
+                group.setMatches(new ArrayList<>());
+                changed = true;
+            }
+
+            for (Match match : group.getMatches()) {
+                if (match.getId() == null || match.getId().isBlank()) {
+                    match.setId(UUID.randomUUID().toString());
+                    changed = true;
+                }
+                if (match.getTournamentId() == null || match.getTournamentId().isBlank()) {
+                    match.setTournamentId(tournament.getId());
+                    changed = true;
+                }
+                if (match.getGroupId() == null || match.getGroupId().isBlank()) {
+                    match.setGroupId(group.getId());
+                    changed = true;
+                }
+            }
+        }
+
+        if (tournament.getKnockouts() == null) {
+            tournament.setKnockouts(new ArrayList<>());
+            changed = true;
+        }
+
+        return changed ? tournamentRepository.save(tournament) : tournament;
     }
 
     public List<Group> getGroups(String tournamentId) {
