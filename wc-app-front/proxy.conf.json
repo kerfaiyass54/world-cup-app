@@ -1,8 +1,0 @@
-{
-  "/graphql": {
-    "target": "http://localhost:8012",
-    "secure": false,
-    "changeOrigin": true,
-    "logLevel": "warn"
-  }
-}
