@@ -1,24 +1,68 @@
-<section class="dashboard" [attr.aria-busy]="loading()">
-  @if (loading()) {
-    <div class="dashboard-loading" role="status" aria-live="polite">
-      <div class="loading-orbit"><span></span><span></span><span></span></div>
-      <h2>Preparing your World Cup dashboard</h2>
-      <p>{{ loadingMessage() }}</p>
-      <small>Analytics will appear automatically when the data pipeline is ready.</small>
-    </div>
-  } @else {
-    <div class="tabs" role="tablist" aria-label="World Cup analytics">
-      <button role="tab" [attr.aria-selected]="activeTab() === 'wc'" (click)="select('wc')" [class.active]="activeTab() === 'wc'">WC 2026</button>
-      <button role="tab" [attr.aria-selected]="activeTab() === 'tournament'" (click)="select('tournament')" [class.active]="activeTab() === 'tournament'">Tournaments</button>
-      <button role="tab" [attr.aria-selected]="activeTab() === 'teams'" (click)="select('teams')" [class.active]="activeTab() === 'teams'">Teams</button>
-      <button role="tab" [attr.aria-selected]="activeTab() === 'general'" (click)="select('general')" [class.active]="activeTab() === 'general'">General Infos</button>
-    </div>
+<section class="dashboard">
 
-    <div class="panel">
-      @if (activeTab() === 'wc') { <app-wc-infos /> }
-      @if (activeTab() === 'tournament') { <app-tournaments-infos /> }
-      @if (activeTab() === 'teams') { <app-teams-infos /> }
-      @if (activeTab() === 'general') { <app-general-info /> }
-    </div>
-  }
+  <div class="tabs">
+
+    <button
+      (click)="select('wc')"
+      [class.active]="activeTab() === 'wc'"
+    >
+      WC 2026
+    </button>
+
+
+    <button
+      (click)="select('tournament')"
+      [class.active]="activeTab() === 'tournament'"
+    >
+      Tournaments
+    </button>
+
+
+    <button
+      (click)="select('teams')"
+      [class.active]="activeTab() === 'teams'"
+    >
+      Teams
+    </button>
+
+
+    <button
+      (click)="select('general')"
+      [class.active]="activeTab() === 'general'"
+    >
+      General Infos
+    </button>
+
+  </div>
+
+
+  <div class="panel">
+
+    @if(activeTab()==='wc') {
+
+      <app-wc-infos></app-wc-infos>
+
+    }
+
+
+    @if(activeTab()==='tournament') {
+      <app-tournaments-infos></app-tournaments-infos>
+    }
+
+
+    @if(activeTab()==='teams') {
+
+      <app-teams-infos></app-teams-infos>
+
+    }
+
+
+    @if(activeTab()==='general') {
+
+      <app-general-info></app-general-info>
+
+    }
+
+  </div>
+
 </section>
