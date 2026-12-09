@@ -899,3 +899,35 @@ tbody tr:hover {
   box-shadow:
     0 0 15px rgba(96,165,250,.5);
 }
+
+
+/* Subtle staggered entrance for prediction stages and match cards. */
+.step:nth-child(1) { animation-delay: .03s; }
+.step:nth-child(2) { animation-delay: .06s; }
+.step:nth-child(3) { animation-delay: .09s; }
+.step:nth-child(4) { animation-delay: .12s; }
+.step:nth-child(5) { animation-delay: .15s; }
+.step:nth-child(6) { animation-delay: .18s; }
+.step:nth-child(7) { animation-delay: .21s; }
+.group-tabs .group-tab { animation: predictionEnter .4s both; }
+.group-tabs .group-tab:nth-child(2) { animation-delay: .04s; }
+.group-tabs .group-tab:nth-child(3) { animation-delay: .08s; }
+.group-tabs .group-tab:nth-child(4) { animation-delay: .12s; }
+.match-card, .knockout-card, .bracket-match, .summary-card {
+  animation: predictionEnter .45s both;
+}
+.match-card:nth-child(2), .knockout-card:nth-child(2), .bracket-match:nth-child(2) { animation-delay: .05s; }
+.match-card:nth-child(3), .knockout-card:nth-child(3), .bracket-match:nth-child(3) { animation-delay: .1s; }
+.match-card:nth-child(4), .knockout-card:nth-child(4), .bracket-match:nth-child(4) { animation-delay: .15s; }
+.score-box input, .ko-team input, .save-panel input { transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.score-box input:focus, .ko-team input:focus, .save-panel input:focus { transform: translateY(-1px); }
+@keyframes predictionEnter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step, .group-tab, .group-card, .match-card, .knockout-card, .bracket-match, .summary-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}
