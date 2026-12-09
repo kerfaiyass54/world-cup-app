@@ -16,7 +16,7 @@ public class MatchResultConsumer {
     @KafkaListener(
             topics =
                     KafkaTopics.MATCH_SIMULATION_RESULT,
-            groupId = "simulation-service"
+            groupId = "${spring.kafka.consumer.group-id}"
     )
     public void consume(
             MatchResultMessage result

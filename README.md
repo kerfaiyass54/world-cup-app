@@ -147,17 +147,17 @@ FRONTEND_PORT=4200
 
 ### Database Initialization
 
-The project includes SQL scripts for initializing the database schema:
+Initialize the PostgreSQL databases and MongoDB collections from the repository root
+in PowerShell after Docker Desktop is running:
 
-```sql
--- wc-app-db/init/wc-analytics.sql
-CREATE TABLE champion_stats (
-    id SERIAL PRIMARY KEY,
-    country TEXT UNIQUE NOT NULL,
-    wins INTEGER NOT NULL
-);
--- ... other tables
+```powershell
+.\wc-app-db\init\initialize.ps1
 ```
+
+The script starts PostgreSQL and MongoDB if needed, creates any missing databases,
+tables, and collections, then verifies that they exist. PostgreSQL schemas are
+created idempotently; analytics rows are supplied by the existing analytics/Kafka
+pipeline, while exhibition and prediction documents are created by their services.
 
 ### Customizing the Frontend
 
@@ -196,4 +196,3 @@ We welcome contributions from the community! Here's how you can help:
 2. Write a clear description of your changes in the pull request.
 3. Reference any issues that your pull request resolves.
 4. Request a review from a maintainer.
-

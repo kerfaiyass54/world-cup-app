@@ -77,6 +77,24 @@ services:
       - wc-environment
     restart: unless-stopped
 
+  # =========================
+  # Elasticsearch
+  # =========================
+  elasticsearch:
+    container_name: wc_elasticsearch
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.4
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch:/usr/share/elasticsearch/data
+    networks:
+      - wc-environment
+
 
   # =========================
   # ZooKeeper
@@ -142,6 +160,27 @@ services:
       - wc-environment
 
 
+  # =========================
+  # Keycloak
+  # =========================
+  keycloak:
+    container_name: wc_keycloak
+    image: quay.io/keycloak/keycloak:26.3.3
+    restart: unless-stopped
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HTTP_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/world-cup-realm.json:ro
+    networks:
+      - wc-environment
+
+
 networks:
   wc-environment:
     driver: bridge
@@ -150,3 +189,5 @@ volumes:
   postgres:
   pgadmin:
   mongodb:
+  elasticsearch:
+  keycloak_data:
