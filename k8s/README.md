@@ -113,7 +113,7 @@ These manifests are a deployment baseline, not a claim that every service has al
 - The Java and Python API readiness/liveness checks use TCP probes because application-specific health endpoints were not confirmed. Replace them with HTTP health endpoints when available.
 - MongoDB root credentials are used by the local baseline. Create least-privilege application users before production use.
 - PostgreSQL and MongoDB use one replica each; Kafka and Zookeeper are also single-replica. These are not HA configurations.
-- Elasticsearch security is disabled to match the existing local Compose environment. Do not expose it publicly.
+- Elasticsearch security is disabled to match the existing local Compose environment. Do not expose it publicly; configure the worker nodes' `vm.max_map_count` to at least `262144` as required by Elasticsearch.
 - Keycloak uses `start-dev`; configure a production database, hostname, TLS, and production mode before real deployment.
 - NetworkPolicies require a CNI plugin that enforces them. The default-deny policies may need adjustments for your cluster DNS, ingress-controller namespace, and required outbound integrations (for example, the chatbot's Gemini API access over HTTPS).
 - The referenced GHCR images must be built and published before Pods can start.
