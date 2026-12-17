@@ -37,8 +37,8 @@ spec:
               value: "8012"
             - name: SPRING_MONGODB_URI
               valueFrom:
-                configMapKeyRef:
-                  name: world-cup-app-config
+                secretKeyRef:
+                  name: world-cup-secrets
                   key: SPRING_MONGODB_URI
             - name: SPRING_GRAPHQL_GRAPHIQL_ENABLED
               value: "true"
