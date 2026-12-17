@@ -14,7 +14,6 @@ data:
   SPRING_DATASOURCE_URL: "jdbc:postgresql://postgresql.world-cup.svc.cluster.local:5432/worldcup_db"
   SPRING_JPA_HIBERNATE_DDL_AUTO: "update"
   SPRING_JPA_SHOW_SQL: "false"
-  MONGO_URI: "mongodb://$(MONGO_USERNAME):$(MONGO_PASSWORD)@mongodb.world-cup.svc.cluster.local:27017/world_cup_chatbot?authSource=admin"
   DATABASE_NAME: "world_cup_chatbot"
   KAFKA_BOOTSTRAP_SERVERS: "kafka.world-cup.svc.cluster.local:9092"
   ELASTIC_URL: "http://elasticsearch.world-cup.svc.cluster.local:9200"
