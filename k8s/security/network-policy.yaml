@@ -35,8 +35,10 @@ metadata:
   namespace: world-cup
 spec:
   podSelector:
-    matchLabels:
-      app.kubernetes.io/part-of: world-cup-platform
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values: ["application", "identity"]
   policyTypes: ["Ingress"]
   ingress:
     - from:
@@ -51,8 +53,10 @@ metadata:
   namespace: world-cup
 spec:
   podSelector:
-    matchLabels:
-      app.kubernetes.io/component: data
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values: ["data", "messaging"]
   policyTypes: ["Ingress"]
   ingress:
     - from:
@@ -82,8 +86,10 @@ spec:
   egress:
     - to:
         - podSelector:
-            matchLabels:
-              app.kubernetes.io/component: data
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: In
+                values: ["data", "messaging"]
       ports:
         - protocol: TCP
           port: 5432
