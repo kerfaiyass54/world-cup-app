@@ -35,8 +35,8 @@ spec:
           env:
             - name: MONGO_URI
               valueFrom:
-                configMapKeyRef:
-                  name: world-cup-app-config
+                secretKeyRef:
+                  name: world-cup-secrets
                   key: MONGO_URI
             - name: DATABASE_NAME
               valueFrom:
@@ -46,7 +46,7 @@ spec:
             - name: GEMINI_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: world-cup-app-secrets
+                  name: world-cup-secrets
                   key: GEMINI_API_KEY
           readinessProbe:
             tcpSocket:
