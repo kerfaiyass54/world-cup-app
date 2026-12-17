@@ -69,6 +69,10 @@ spec:
         spec:
           restartPolicy: OnFailure
           automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             - name: world-cup-tournaments
               image: ghcr.io/kerfaiyass54/world-cup-app/world-cup-tournaments:latest
@@ -112,6 +116,10 @@ spec:
         spec:
           restartPolicy: OnFailure
           automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             - name: worldcup-analytics
               image: ghcr.io/kerfaiyass54/world-cup-app/worldcup-analytics:latest
