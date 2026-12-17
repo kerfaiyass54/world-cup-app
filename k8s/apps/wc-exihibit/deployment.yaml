@@ -53,12 +53,12 @@ spec:
             - name: SPRING_MONGODB_USERNAME
               valueFrom:
                 secretKeyRef:
-                  name: world-cup-app-secrets
+                  name: world-cup-secrets
                   key: MONGO_USERNAME
             - name: SPRING_MONGODB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: world-cup-app-secrets
+                  name: world-cup-secrets
                   key: MONGO_PASSWORD
             - name: SPRING_MONGODB_AUTHENTICATION_DATABASE
               valueFrom:
@@ -68,7 +68,7 @@ spec:
             - name: SPRING_DATA_MONGODB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: world-cup-app-secrets
+                  name: world-cup-secrets
                   key: MONGO_PASSWORD
             - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
               valueFrom:
