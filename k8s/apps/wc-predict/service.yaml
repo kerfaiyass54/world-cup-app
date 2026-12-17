@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: wc-predict
+  namespace: world-cup
+  labels:
+    app.kubernetes.io/name: wc-predict
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: wc-predict
+  ports:
+    - name: http
+      port: 8012
+      targetPort: http
+      protocol: TCP

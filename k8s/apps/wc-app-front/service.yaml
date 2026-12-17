@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: wc-app-front
+  namespace: world-cup
+  labels:
+    app.kubernetes.io/name: wc-app-front
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: wc-app-front
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
