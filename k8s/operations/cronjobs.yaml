@@ -22,6 +22,10 @@ spec:
         spec:
           restartPolicy: OnFailure
           automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             - name: teams-stats
               image: ghcr.io/kerfaiyass54/world-cup-app/teams-stats:latest
@@ -29,6 +33,10 @@ spec:
               env:
                 - name: KAFKA_BOOTSTRAP_SERVERS
                   value: kafka.world-cup.svc.cluster.local:9092
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
               resources:
                 requests:
                   cpu: 100m
@@ -68,6 +76,10 @@ spec:
               env:
                 - name: KAFKA_BOOTSTRAP_SERVERS
                   value: kafka.world-cup.svc.cluster.local:9092
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
               resources:
                 requests:
                   cpu: 100m
@@ -109,6 +121,10 @@ spec:
                   value: kafka.world-cup.svc.cluster.local:9092
                 - name: DATA_PATH
                   value: "../data/FIFA - World Cup Summary.csv"
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
               resources:
                 requests:
                   cpu: 100m
