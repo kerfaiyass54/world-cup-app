@@ -1,0 +1,26 @@
+# Version control and local IDE state
+.git
+.gitignore
+.idea/
+.vscode/
+
+# Dependencies and Angular build/cache output
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Logs and test artifacts
+*.log
+npm-debug.log*
+yarn-debug.log*
+coverage/
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# OS noise
+.DS_Store
+Thumbs.db
