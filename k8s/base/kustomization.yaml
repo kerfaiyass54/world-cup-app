@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: world-cup
+resources:
+  - namespace.yaml
+  - app-config.yaml
+  - ../apps/world-cup-app/deployment.yaml
+  - ../apps/world-cup-app/service.yaml
+  - ../apps/wc-exihibit/deployment.yaml
+  - ../apps/wc-exihibit/service.yaml
+  - ../apps/wc-predict/deployment.yaml
+  - ../apps/wc-predict/service.yaml
+  - ../apps/wc-user-profiles/deployment.yaml
+  - ../apps/wc-user-profiles/service.yaml
+  - ../apps/simulation-service/deployment.yaml
+  - ../apps/simulation-service/service.yaml
+  - ../apps/world-cup-chatbot/deployment.yaml
+  - ../apps/world-cup-chatbot/service.yaml
+  - ../apps/wc-app-front/deployment.yaml
+  - ../apps/wc-app-front/service.yaml
