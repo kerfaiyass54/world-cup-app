@@ -61,8 +61,10 @@ spec:
   ingress:
     - from:
         - podSelector:
-            matchLabels:
-              app.kubernetes.io/component: application
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: In
+                values: ["application", "batch"]
       ports:
         - protocol: TCP
           port: 5432
@@ -80,8 +82,10 @@ metadata:
   namespace: world-cup
 spec:
   podSelector:
-    matchLabels:
-      app.kubernetes.io/component: application
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values: ["application", "batch"]
   policyTypes: ["Egress"]
   egress:
     - to:
