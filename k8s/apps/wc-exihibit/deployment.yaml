@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wc-exihibit
+  namespace: world-cup
+  labels:
+    app.kubernetes.io/name: wc-exihibit
+    app.kubernetes.io/part-of: world-cup-platform
+    app.kubernetes.io/component: application
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: wc-exihibit
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: wc-exihibit
+        app.kubernetes.io/part-of: world-cup-platform
+        app.kubernetes.io/component: application
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: wc-exihibit
+          image: ghcr.io/kerfaiyass54/world-cup-app/wc-exihibit:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8010
+              protocol: TCP
+          env:
+            - name: SERVER_PORT
+              value: "8010"
+            - name: SPRING_MONGODB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: world-cup-app-config
+                  key: SPRING_MONGODB_HOST
+            - name: SPRING_MONGODB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: world-cup-app-config
+                  key: SPRING_MONGODB_PORT
+            - name: SPRING_MONGODB_DATABASE
+              valueFrom:
+                configMapKeyRef:
+                  name: world-cup-app-config
+                  key: SPRING_MONGODB_DATABASE
+            - name: SPRING_MONGODB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: world-cup-app-secrets
+                  key: MONGO_USERNAME
+            - name: SPRING_MONGODB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: world-cup-app-secrets
+                  key: MONGO_PASSWORD
+            - name: SPRING_MONGODB_AUTHENTICATION_DATABASE
+              valueFrom:
+                configMapKeyRef:
+                  name: world-cup-app-config
+                  key: SPRING_MONGODB_AUTHENTICATION_DATABASE
+            - name: SPRING_DATA_MONGODB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: world-cup-app-secrets
+                  key: MONGO_PASSWORD
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              valueFrom:
+                configMapKeyRef:
+                  name: world-cup-app-config
+                  key: SPRING_KAFKA_BOOTSTRAP_SERVERS
+            - name: SPRING_KAFKA_CONSUMER_GROUP_ID
+              value: "wc-exihibit-match-results"
+            - name: SPRING_KAFKA_CONSUMER_AUTO_OFFSET_RESET
+              value: "earliest"
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 40
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
