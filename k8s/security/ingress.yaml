@@ -1,0 +1,91 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: world-cup-ingress
+  namespace: world-cup
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "120"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: world-cup.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: wc-app-front
+                port:
+                  number: 80
+    - host: api.world-cup.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: world-cup-app
+                port:
+                  number: 9040
+    - host: exhibition.world-cup.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: wc-exihibit
+                port:
+                  number: 8010
+    - host: predictions.world-cup.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: wc-predict
+                port:
+                  number: 8012
+    - host: profiles.world-cup.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: wc-user-profiles
+                port:
+                  number: 8070
+    - host: simulation.world-cup.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: simulation-service
+                port:
+                  number: 8000
+    - host: chatbot.world-cup.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: world-cup-chatbot
+                port:
+                  number: 8000
+    - host: auth.world-cup.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: keycloak
+                port:
+                  number: 8080
