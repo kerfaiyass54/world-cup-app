@@ -109,13 +109,13 @@ The CronJob schedules (03:00, 04:00, and 05:00 UTC) are starting defaults and sh
 These manifests are a deployment baseline, not a claim that every service has already been validated on Kubernetes:
 
 - The Python batch projects `teams-stats`, `world_cup_tournaments`, and `worldcup_analytics` currently contain hard-coded Kafka and/or data-path configuration in their source. The CronJob environment values document the intended cluster endpoints, but the application code must read those environment variables for them to take effect.
-- The frontend Docker image serves a static Angular build. Angular does not automatically consume a Kubernetes ConfigMap as browser runtime configuration; API and Keycloak URLs must be wired into the frontend build or an explicit runtime-config mechanism.
+- The frontend image uses an unprivileged NGINX runtime on port 8080 and serves a static Angular build. Angular does not automatically consume a Kubernetes ConfigMap as browser runtime configuration; API and Keycloak URLs must be wired into the frontend build or an explicit runtime-config mechanism.
 - The Java and Python API readiness/liveness checks use TCP probes because application-specific health endpoints were not confirmed. Replace them with HTTP health endpoints when available.
 - MongoDB root credentials are used by the local baseline. Create least-privilege application users before production use.
 - PostgreSQL and MongoDB use one replica each; Kafka and Zookeeper are also single-replica. These are not HA configurations.
 - Elasticsearch security is disabled to match the existing local Compose environment. Do not expose it publicly.
 - Keycloak uses `start-dev`; configure a production database, hostname, TLS, and production mode before real deployment.
-- NetworkPolicies require a CNI plugin that enforces them. The default-deny policies may need adjustments for your cluster DNS and ingress-controller namespace.
+- NetworkPolicies require a CNI plugin that enforces them. The default-deny policies may need adjustments for your cluster DNS, ingress-controller namespace, and required outbound integrations (for example, the chatbot's Gemini API access over HTTPS).
 - The referenced GHCR images must be built and published before Pods can start.
 
 ## Validation status
