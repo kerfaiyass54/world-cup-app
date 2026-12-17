@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: wc-user-profiles
+  namespace: world-cup
+  labels:
+    app.kubernetes.io/name: wc-user-profiles
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: wc-user-profiles
+  ports:
+    - name: http
+      port: 8070
+      targetPort: http
+      protocol: TCP
