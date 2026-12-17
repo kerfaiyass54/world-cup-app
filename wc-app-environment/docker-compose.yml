@@ -1,193 +1,234 @@
-version: '3.8'
+name: world-cup-platform
 
 services:
-
-  # =========================
-  # PostgreSQL
-  # =========================
   postgresql:
-    container_name: wc_pg_sql
-    image: postgres:15
-    environment:
-      POSTGRES_USER: alibou
-      POSTGRES_PASSWORD: alibou
-      PGDATA: /data/postgres
-    volumes:
-      - postgres:/data/postgres
-    ports:
-      - "5437:5432"
-    networks:
-      - wc-environment
+    image: postgres:15.10-alpine
     restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-worldcup_db}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init/01-create-databases.sql:/docker-entrypoint-initdb.d/01-create-databases.sql:ro
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5437}:5432"
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB:-worldcup_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
 
-  # =========================
-  # MongoDB
-  # =========================
   mongodb:
-    container_name: wc_mongodb
-    image: mongo:7
+    image: mongo:7.0.16
     restart: unless-stopped
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: admin
-    ports:
-      - "27019:27017"
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?Set MONGO_ROOT_USERNAME in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}
     volumes:
-      - mongodb:/data/db
-    networks:
-      - wc-environment
-
-  # =========================
-  # Mongo Express
-  # =========================
-  mongo-express:
-    container_name: mongo_wc_express
-    image: mongo-express:latest
-    restart: unless-stopped
-    depends_on:
-      - mongodb
+      - mongodb_data:/data/db
     ports:
-      - "8081:8081"
-    environment:
-      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
-      ME_CONFIG_MONGODB_ADMINPASSWORD: admin
-      ME_CONFIG_MONGODB_SERVER: mongodb
-      ME_CONFIG_BASICAUTH_USERNAME: admin
-      ME_CONFIG_BASICAUTH_PASSWORD: admin
-    networks:
-      - wc-environment
+      - "127.0.0.1:${MONGO_HOST_PORT:-27019}:27017"
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
 
-
-
-  # =========================
-  # PGAdmin
-  # =========================
-  pgadmin:
-    container_name: wc_pgadmin
-    image: dpage/pgadmin4
-    environment:
-      PGADMIN_DEFAULT_EMAIL: pgadmin4@pgadmin.org
-      PGADMIN_DEFAULT_PASSWORD: admin
-      PGADMIN_CONFIG_SERVER_MODE: 'False'
-    volumes:
-      - pgadmin:/var/lib/pgadmin
-    ports:
-      - "5054:80"
-    networks:
-      - wc-environment
-    restart: unless-stopped
-
-  # =========================
-  # Elasticsearch
-  # =========================
   elasticsearch:
-    container_name: wc_elasticsearch
     image: docker.elastic.co/elasticsearch/elasticsearch:8.17.4
     restart: unless-stopped
     environment:
       discovery.type: single-node
       xpack.security.enabled: "false"
-      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
-    ports:
-      - "9200:9200"
+      ES_JAVA_OPTS: ${ES_JAVA_OPTS:--Xms512m -Xmx512m}
     volumes:
-      - elasticsearch:/usr/share/elasticsearch/data
-    networks:
-      - wc-environment
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    ports:
+      - "127.0.0.1:${ELASTICSEARCH_HOST_PORT:-9200}:9200"
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health >/dev/null"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 45s
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
 
-
-  # =========================
-  # ZooKeeper
-  # =========================
   zookeeper:
     image: confluentinc/cp-zookeeper:7.5.0
-    container_name: zookeeper
+    restart: unless-stopped
     environment:
-      ZOOKEEPER_SERVER_ID: 1
       ZOOKEEPER_CLIENT_PORT: 2181
-    ports:
-      - "22181:2181"
-    networks:
-      - wc-environment
+      ZOOKEEPER_TICK_TIME: 2000
+    volumes:
+      - zookeeper_data:/var/lib/zookeeper/data
+      - zookeeper_log:/var/lib/zookeeper/log
+    networks: [messaging]
+    healthcheck:
+      test: ["CMD-SHELL", "cub zk-ready localhost 2181 10"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
 
-
-  # =========================
-  # Kafka
-  # =========================
   kafka:
-    image: confluentinc/cp-kafka:7.3.0   # ✅ FIXED VERSION
-    container_name: wc_kafka
+    image: confluentinc/cp-kafka:7.5.0
+    restart: unless-stopped
     depends_on:
-      - zookeeper
+      zookeeper:
+        condition: service_healthy
     ports:
-      - "9092:9092"
-      - "29093:29093"
+      - "127.0.0.1:${KAFKA_HOST_PORT:-9092}:9092"
     environment:
-
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
-
-      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29093,PLAINTEXT_HOST://0.0.0.0:9092
-
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://wc_kafka:29093,PLAINTEXT_HOST://localhost:9092
-
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29093,HOST://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29093,HOST://localhost:${KAFKA_HOST_PORT:-9092}
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    networks: [messaging]
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:29093 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1G
 
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
-
-    networks:
-      - wc-environment
-
-
-  # =========================
-  # Kafka UI
-  # =========================
-  kafka-ui:
-    image: provectuslabs/kafka-ui:latest
-    container_name: kafka_ui
-    depends_on:
-      - kafka
-    ports:
-      - "8085:8080"
-    environment:
-      KAFKA_CLUSTERS_0_NAME: wc-cluster
-      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: wc_kafka:29093
-    networks:
-      - wc-environment
-
-
-  # =========================
-  # Keycloak
-  # =========================
   keycloak:
-    container_name: wc_keycloak
     image: quay.io/keycloak/keycloak:26.3.3
     restart: unless-stopped
-    command: start-dev --import-realm
+    command: ["start-dev", "--import-realm"]
     environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:?Set KEYCLOAK_ADMIN in .env}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD in .env}
       KC_HTTP_ENABLED: "true"
-    ports:
-      - "8080:8080"
+      KC_HEALTH_ENABLED: "true"
     volumes:
       - keycloak_data:/opt/keycloak/data
       - ./keycloak/realm-export.json:/opt/keycloak/data/import/world-cup-realm.json:ro
-    networks:
-      - wc-environment
+    ports:
+      - "127.0.0.1:${KEYCLOAK_HOST_PORT:-8080}:8080"
+    networks: [identity]
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
 
+  # Optional browser-based administration tools. Keep disabled unless needed.
+  mongo-express:
+    image: mongo-express:1.0.2-20
+    profiles: ["tools"]
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://${MONGO_ROOT_USERNAME}:${MONGO_ROOT_PASSWORD}@mongodb:27017/?authSource=admin
+      ME_CONFIG_BASICAUTH_ENABLED: "true"
+      ME_CONFIG_BASICAUTH_USERNAME: ${MONGO_EXPRESS_USERNAME:?Set MONGO_EXPRESS_USERNAME in .env}
+      ME_CONFIG_BASICAUTH_PASSWORD: ${MONGO_EXPRESS_PASSWORD:?Set MONGO_EXPRESS_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${MONGO_EXPRESS_HOST_PORT:-8081}:8081"
+    networks: [data]
+    security_opt: ["no-new-privileges:true"]
+
+  pgadmin:
+    image: dpage/pgadmin4:8.14
+    profiles: ["tools"]
+    restart: unless-stopped
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:?Set PGADMIN_EMAIL in .env}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?Set PGADMIN_PASSWORD in .env}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    ports:
+      - "127.0.0.1:${PGADMIN_HOST_PORT:-5054}:80"
+    networks: [data]
+    security_opt: ["no-new-privileges:true"]
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    profiles: ["tools"]
+    restart: unless-stopped
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_CLUSTERS_0_NAME: world-cup-local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29093
+    ports:
+      - "127.0.0.1:${KAFKA_UI_HOST_PORT:-8085}:8080"
+    networks: [messaging]
+    security_opt: ["no-new-privileges:true"]
 
 networks:
-  wc-environment:
+  data:
+    driver: bridge
+  messaging:
+    driver: bridge
+  identity:
     driver: bridge
 
 volumes:
-  postgres:
-  pgadmin:
-  mongodb:
-  elasticsearch:
+  postgres_data:
+  mongodb_data:
+  elasticsearch_data:
+  zookeeper_data:
+  zookeeper_log:
+  kafka_data:
   keycloak_data:
+  pgadmin_data:
